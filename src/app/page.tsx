@@ -3,7 +3,6 @@ import Footer from "@/components/Footer";
 import Row from "@/components/Row";
 import AdSlot from "@/components/AdSlot";
 import { PlayIcon } from "@/components/Icons";
-import HeroCarousel from "@/components/HeroCarousel";
 import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard } from "@/lib/catalog";
 
 // Read from D1 on each request (the database is not available at build time).
@@ -11,8 +10,7 @@ export const dynamic = "force-dynamic";
 
 // Every section is built from the D1 database. A section with no films is simply not shown.
 export default async function Home() {
-  const [featured, latest, genres, decades, actors, reels] = await Promise.all([
-    listFilms({ featured: true, limit: 6 }),
+  const [latest, genres, decades, actors, reels] = await Promise.all([
     listFilms({ limit: 20 }),
     listGenres(),
     listDecades(),
@@ -21,16 +19,13 @@ export default async function Home() {
   ]);
   const genreRows = await Promise.all(genres.slice(0, 4).map(async (g) => ({ label: g.name, films: await searchFilms({ genre: g.name }, 20) })));
   const decadeRows = await Promise.all(decades.map(async (d) => ({ label: d.label, films: await searchFilms({ decade: d.label }, 20) })));
-  const hero = featured.length ? featured : latest.slice(0, 6);
 
   return (
     <>
       <Header />
 
       <main>
-        {hero.length > 0 && (
-          <HeroCarousel slides={hero.map((f) => ({ id: f.youtubeId, slug: f.slug, title: f.title, meta: `Full movie · ${f.channel}` }))} />
-        )}
+        {latest.length > 0 && <Row title="New on Naijaflix" movies={latest.map(toCard)} href="/browse" />}
 
         {(genres.length > 0 || decades.length > 0) && (
           <nav className="chips" aria-label="Quick filters">
@@ -39,7 +34,6 @@ export default async function Home() {
           </nav>
         )}
 
-        {latest.length > 0 && <Row title="New on Naijaflix" movies={latest.map(toCard)} href="/browse" />}
         <AdSlot id="home-1" />
 
         {reels.length > 0 && (
