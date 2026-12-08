@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Row from "@/components/Row";
+import Rail from "@/components/Rail";
 import AdSlot from "@/components/AdSlot";
 import { PlayIcon } from "@/components/Icons";
 import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard, thumb, youtubeIdFrom } from "@/lib/catalog";
@@ -11,14 +12,14 @@ export const dynamic = "force-dynamic";
 // Every section is built from the D1 database. A section with no films is simply not shown.
 export default async function Home() {
   const [latest, genres, decades, actors, reels] = await Promise.all([
-    listFilms({ limit: 20 }),
+    listFilms({ limit: 8 }),
     listGenres(),
     listDecades(),
-    listActors(),
-    listReels(),
+    listActors(12),
+    listReels(8),
   ]);
-  const genreRows = await Promise.all(genres.slice(0, 4).map(async (g) => ({ label: g.name, films: await searchFilms({ genre: g.name }, 20) })));
-  const decadeRows = await Promise.all(decades.map(async (d) => ({ label: d.label, films: await searchFilms({ decade: d.label }, 20) })));
+  const genreRows = await Promise.all(genres.slice(0, 4).map(async (g) => ({ label: g.name, films: await searchFilms({ genre: g.name }, 8) })));
+  const decadeRows = await Promise.all(decades.map(async (d) => ({ label: d.label, films: await searchFilms({ decade: d.label }, 8) })));
 
   return (
     <>
@@ -39,7 +40,7 @@ export default async function Home() {
         {reels.length > 0 && (
           <section className="section" aria-labelledby="reels">
             <h2 id="reels" className="h2">Reels</h2>
-            <div className="rail" tabIndex={0} role="region" aria-label="Reels, scroll sideways">
+            <Rail label="Reels">
               {reels.map((r) => {
                 const vid = youtubeIdFrom(r.embedUrl);
                 return (
@@ -50,7 +51,7 @@ export default async function Home() {
                   </a>
                 );
               })}
-            </div>
+            </Rail>
           </section>
         )}
 
@@ -65,14 +66,14 @@ export default async function Home() {
         {actors.length > 0 && (
           <section className="section" aria-labelledby="actors">
             <h2 id="actors" className="h2">Browse by actor</h2>
-            <div className="rail" tabIndex={0} role="region" aria-label="Actors, scroll sideways">
+            <Rail label="Actors">
               {actors.map((a) => (
                 <a key={a.name} href={`/browse?actor=${encodeURIComponent(a.name)}`} className="actor">
                   <span className="avatar">{a.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
                   <span>{a.name}</span>
                 </a>
               ))}
-            </div>
+            </Rail>
           </section>
         )}
         <AdSlot id="home-2" />
