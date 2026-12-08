@@ -66,7 +66,7 @@ export function youtubeIdFrom(url: string) {
   return m ? m[1] : null;
 }
 
-// Posters are shown straight from TMDB's image server (credited in the footer), never copied.
-export function posterUrl(path: string | null | undefined, size: "w342" | "w500" = "w342") {
-  return path ? `https://image.tmdb.org/t/p/${size}${path}` : undefined;
+// Poster: a full image URL we have the right to show (licensed, from the rights holder, or our own).
+export function posterUrl(path: string | null | undefined) {
+  return path ?? undefined;
 }
