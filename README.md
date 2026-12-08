@@ -63,6 +63,7 @@ Warm near-black `#0F0B08`, cards `#1A1410`, cream `#F3E9D8`, muted `#A89A86`, go
 12. [ ] Draft 3 to 5 rights-holder pitches.
 13. [ ] Plan clip-ID Stage A (community queue).
 14. [ ] Reels: table, "Submit a reel" link form, review queue, health check.
+15. [ ] "Suggest a better source" form per movie (/suggest-source?movie=slug): YouTube link + reason, reviewed before the source is swapped. Store in D1 table `source_suggestions`.
 
 ## 9. Growth
 Nostalgia is the engine: short credited scene clips on TikTok, X, Reels, Facebook, Shorts, each linking to the site; polls ("Aki or Pawpaw?"); WhatsApp groups and status; "Request a movie" as community; most-clicked titles become the pitch to rights holders. Register the name, domain and social handles now.

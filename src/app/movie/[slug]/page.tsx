@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Player from "@/components/Player";
 import Share from "@/components/Share";
 import AdSlot from "@/components/AdSlot";
-import { films, getFilm, thumb } from "@/lib/catalog";
+import { films, getFilm, thumb, runtime } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -35,55 +35,82 @@ export default async function MoviePage({ params }: Props) {
     <>
       <Header />
       <main className="movie">
-        <Player id={film.youtubeId} title={film.title} />
-        <AdSlot id="below-player" />
-
-        <section className="movie-info">
-          <h1 className="movie-title">{film.title}</h1>
-          <p className="movie-meta">
-            {film.year && <span className="year">{film.year}</span>}
-            {film.genres.join(" · ") || "Nollywood classic"}
-          </p>
-          {film.cast.length > 0 && (
-            <p className="movie-cast">
-              <span className="muted">Starring </span>
-              {film.cast.map((c, i) => (
-                <span key={c}>{i > 0 && ", "}<a href={`/browse?actor=${encodeURIComponent(c)}`}>{c}</a></span>
-              ))}
-            </p>
-          )}
-          {film.description && <p className="movie-desc">{film.description}</p>}
-
-          <Share title={film.title} />
-
-          {/* Source credit on every movie page (ADR 0001) */}
-          <div className="credit">
-            <p>
-              Plays from <a href={film.channelUrl} target="_blank" rel="noopener">{film.channel}</a> on YouTube.
-            </p>
-            <p className="credit-links">
-              <a href={`https://www.youtube.com/watch?v=${film.youtubeId}`} target="_blank" rel="noopener">Watch on YouTube ›</a>
-              <a href={`/takedown?movie=${film.slug}`}>Report or request removal</a>
-            </p>
+        {/* Ambient glow: the film's own picture, blurred and dimmed behind the player (display only, file untouched) */}
+        <section className="watch">
+          <div className="ambient" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={thumb(film.youtubeId)} alt="" />
+          </div>
+          <div className="watch-inner">
+            <Player id={film.youtubeId} title={film.title} />
           </div>
         </section>
 
-        {more.length > 0 && (
-          <section className="section" aria-labelledby="more-like">
-            <h2 id="more-like" className="h2">More like this</h2>
-            <div className="rail" tabIndex={0} role="region" aria-label="More like this, scroll sideways">
-              {more.map((f) => (
-                <a key={f.slug} href={`/movie/${f.slug}`} className="card card-wide">
-                  <span className="poster poster-wide">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={thumb(f.youtubeId)} alt="" loading="lazy" decoding="async" />
-                  </span>
-                  <span className="card-cap">{f.title}</span>
-                </a>
-              ))}
+        <div className="movie-grid">
+          <section className="movie-info">
+            <p className="eyebrow gold">Nollywood classic</p>
+            <h1 className="movie-title">{film.title}</h1>
+            <ul className="meta-chips" aria-label="Details">
+              {film.year && <li className="chip-year">{film.year}</li>}
+              {runtime(film.minutes) && <li>{runtime(film.minutes)}</li>}
+              {film.genres.map((g) => <li key={g}>{g}</li>)}
+              <li>Full movie</li>
+              <li className="chip-free">Free</li>
+            </ul>
+            {film.description && <p className="movie-desc">{film.description}</p>}
+
+            <Share title={film.title} />
+
+            {film.cast.length > 0 && (
+              <div className="cast">
+                <h2 className="label">Cast</h2>
+                <div className="cast-list">
+                  {film.cast.map((c) => (
+                    <a key={c} href={`/browse?actor=${encodeURIComponent(c)}`} className="cast-item">
+                      <span className="cast-avatar">{c.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+                      <span>{c}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Source credit on every movie page (ADR 0001) */}
+            <div className="source">
+              <span className="source-avatar" aria-hidden="true">{film.channel.charAt(0)}</span>
+              <div className="source-text">
+                <span className="label">Source channel</span>
+                <a href={film.channelUrl} target="_blank" rel="noopener" className="source-name">{film.channel}</a>
+              </div>
+              <a href={`https://www.youtube.com/watch?v=${film.youtubeId}`} target="_blank" rel="noopener" className="btn source-btn">Watch on YouTube</a>
+            </div>
+            <div className="source-actions">
+              {/* Viewers can point us to a better or more official upload of this film */}
+              <a href={`/suggest-source?movie=${film.slug}`} className="report report-strong">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
+                Suggest a better source
+              </a>
+              <a href={`/takedown?movie=${film.slug}`} className="report">Report or request removal</a>
             </div>
           </section>
-        )}
+
+          <aside className="up-next" aria-labelledby="up-next">
+            <h2 id="up-next" className="label">Up next</h2>
+            {more.map((f) => (
+              <a key={f.slug} href={`/movie/${f.slug}`} className="next-item">
+                <span className="next-thumb">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={thumb(f.youtubeId)} alt="" loading="lazy" decoding="async" />
+                </span>
+                <span className="next-text">
+                  <span className="next-title">{f.title}</span>
+                  <span className="next-ch">{f.channel}</span>
+                </span>
+              </a>
+            ))}
+            <AdSlot id="sidebar" />
+          </aside>
+        </div>
       </main>
       <Footer />
     </>
