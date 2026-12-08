@@ -103,3 +103,6 @@ Table `reels`: id (uuid), platform, embed_url, creator_handle, creator_url, movi
 
 ## 14. Accent update (ADR 0009)
 Bright green #22C55E leads (logo N, Play, links, search focus); gold #E0A526 only for year tags; dark text on green and gold buttons. Section 4's gold-led palette is superseded. MVP posters are official YouTube thumbnails cropped to portrait.
+
+## 15. Design update (ADR 0010)
+Clean light and dark themes with a toggle, one font (Plus Jakarta Sans), pure gold brand colour and a bent gold logo. Grain, film strip, gradients and green are removed. Sections 4 and 14 are superseded.
