@@ -1,6 +1,6 @@
 # 0004 Warm dark + gold design system
 
-Status: Accepted (2026-12-08)
+Status: Accepted (2026-12-08). Accent colour superseded by 0009.
 
 ## Context
 Premium nostalgic feel without copying Netflix red. User rejected purple-pink gradients, pill buttons and icon packs (Lucide) on other sites.

@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "naijaflix",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "naijaflix"
+    }
+  ],
+  // Plain (non-secret) settings go in "vars" so every deploy keeps them.
+  // D1 binding is added when the database is created (see docs/adr/0003).
+  "observability": {
+    "enabled": true
+  }
+}

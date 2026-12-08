@@ -33,7 +33,7 @@ Warm near-black `#0F0B08`, cards `#1A1410`, cream `#F3E9D8`, muted `#A89A86`, go
 `requests` (movie suggestions), later `clip_submissions`, `analytics_events`.
 
 ## 6. Pages
-- **Home:** search, "Trending nostalgia", decade rows, featured classics.
+- **Home:** see section 13.
 - **Movie page:** player, cast, year, genre, synopsis, source channel credit, "More like this", share (WhatsApp first), Open Graph preview.
 - **Browse/Filter:** name, year, actor, genre.
 - **Request a Movie:** no login form (Resend, like Alfijr); also a demand signal.
@@ -62,6 +62,7 @@ Warm near-black `#0F0B08`, cards `#1A1410`, cream `#F3E9D8`, muted `#A89A86`, go
 11. [ ] Cron health check for dead `youtube_id`s (hide, or show "Watch on YouTube").
 12. [ ] Draft 3 to 5 rights-holder pitches.
 13. [ ] Plan clip-ID Stage A (community queue).
+14. [ ] Reels: table, "Submit a reel" link form, review queue, health check.
 
 ## 9. Growth
 Nostalgia is the engine: short credited scene clips on TikTok, X, Reels, Facebook, Shorts, each linking to the site; polls ("Aki or Pawpaw?"); WhatsApp groups and status; "Request a movie" as community; most-clicked titles become the pitch to rights holders. Register the name, domain and social handles now.
@@ -82,3 +83,23 @@ Nostalgia is the engine: short credited scene clips on TikTok, X, Reels, Faceboo
 - Domain choice and availability.
 - Ad network and timing.
 - Budget and timing for a lawyer.
+
+## 12. Reels (ADR 0008)
+Short nostalgia clips, always credited. Embed only (YouTube Shorts default, Instagram, TikTok), never download or re-host. Each card shows creator handle and platform, linking to the original post. "Submit a reel" is link only, no upload, no login, reviewed before live. Removal on request (`status = 'removed'`). Click-to-load thumbnail. Health check hides deleted or private posts.
+Table `reels`: id (uuid), platform, embed_url, creator_handle, creator_url, movie_id (optional), caption (optional), status (pending/active/removed), created_at.
+
+## 13. Homepage structure (9 content sections + 2 reserved ad slots)
+1. Top bar: logo, search
+2. Hero: featured classic, Play button
+3. Quick filters: genre, actor, year chips
+4. Trending nostalgia (most watched this week)
+5. Ad slot (reserved, fixed height, empty)
+6. Reels
+7. Decade rows: The 90s, 2000s Classics, 2010s
+8. Browse by actor (faces, tap to filter)
+9. Ad slot (reserved, fixed height)
+10. Request a movie (one box, no login)
+11. Footer: about, contact, takedown
+
+## 14. Accent update (ADR 0009)
+Bright green #22C55E leads (logo N, Play, links, search focus); gold #E0A526 only for year tags; dark text on green and gold buttons. Section 4's gold-led palette is superseded. MVP posters are official YouTube thumbnails cropped to portrait.

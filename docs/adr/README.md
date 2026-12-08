@@ -11,5 +11,7 @@ One short file per decision. Format: Status, Context, Decision, Consequences. Ne
 | [0005](0005-performance-and-ad-slots.md) | Mobile performance rules and reserved ad slots | Accepted |
 | [0006](0006-clip-identification-stages.md) | Clip identification in stages | Accepted |
 | [0007](0007-licensing-and-r2.md) | Licensing before hosting; R2 only for licensed titles | Accepted |
+| [0008](0008-reels-with-attribution.md) | Reels section, embedded and credited | Accepted |
+| [0009](0009-green-leads-accent.md) | Bright green leads, gold for year tags (supersedes accent in 0004) | Accepted |
 
 Template: copy any file and change the number and text.
