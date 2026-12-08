@@ -1,11 +1,14 @@
 import type { Movie } from "@/lib/placeholder";
 
+// Clean poster card: picture on top, title strip underneath (like app-style catalogues).
+// When no poster exists yet, a designed placeholder with the title is shown.
 export default function MovieCard({ movie }: { movie: Movie }) {
   return (
     <a href={`/movie/${movie.slug}`} className="card" style={{ ["--h" as string]: movie.hue }}>
-      <span className="card-year">{movie.year}</span>
-      <span className="card-title">{movie.title}</span>
-      <span className="card-genre">{movie.genre}</span>
+      <span className="poster">
+        <span className="card-year">{movie.year}</span>
+      </span>
+      <span className="card-cap">{movie.title}</span>
     </a>
   );
 }
