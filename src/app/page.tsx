@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import Row from "@/components/Row";
 import AdSlot from "@/components/AdSlot";
 import { PlayIcon } from "@/components/Icons";
-import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard } from "@/lib/catalog";
+import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard, thumb, youtubeIdFrom } from "@/lib/catalog";
 
 // Read from D1 on each request (the database is not available at build time).
 export const dynamic = "force-dynamic";
@@ -40,12 +40,16 @@ export default async function Home() {
           <section className="section" aria-labelledby="reels">
             <h2 id="reels" className="h2">Reels</h2>
             <div className="rail" tabIndex={0} role="region" aria-label="Reels, scroll sideways">
-              {reels.map((r) => (
-                <a key={r.id} href={r.creatorUrl} target="_blank" rel="noopener" className="reel">
-                  <span className="reel-play"><PlayIcon size={22} /></span>
-                  <span className="reel-credit">{r.creator}<small>{r.platform}</small></span>
-                </a>
-              ))}
+              {reels.map((r) => {
+                const vid = youtubeIdFrom(r.embedUrl);
+                return (
+                  <a key={r.id} href={r.embedUrl} target="_blank" rel="noopener" className="reel" aria-label={`${r.caption ?? "Reel"} by ${r.creator}`}>
+                    {vid && <img src={thumb(vid, "hqdefault")} alt="" loading="lazy" className="reel-img" />}
+                    <span className="reel-play"><PlayIcon size={22} /></span>
+                    <span className="reel-credit">{r.creator}<small>{r.platform === "youtube" ? "YouTube Shorts" : r.platform}</small></span>
+                  </a>
+                );
+              })}
             </div>
           </section>
         )}

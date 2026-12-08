@@ -294,3 +294,10 @@ a { color: inherit; text-decoration: none; }
 .sp-list small { color: var(--muted); font-size: 13px; }
 .sp-miss { border: 1px dashed var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .sp-all { color: var(--gold-solid); font-weight: 700; }
+
+/* Reel thumbnails */
+.reel { overflow: hidden; }
+.reel-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0,0,0,.8)); }
+.reel-play, .reel-credit { position: relative; z-index: 1; }
+.reel-credit, .reel-credit small { color: #fff; }
