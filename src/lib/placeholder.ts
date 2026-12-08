@@ -24,3 +24,11 @@ export const reels = [
 ];
 export const actors = ["Actor One", "Actor Two", "Actor Three", "Actor Four", "Actor Five", "Actor Six", "Actor Seven"];
 export const chips = ["Comedy", "Drama", "Family", "Romance", "Action", "1990s", "2000s", "2010s"];
+
+// Real video ids found on YouTube. Hero pictures are the official thumbnails; only videos with a full 1280x720 thumbnail may be used here (the importer must check this). Years unknown so not shown.
+export const heroSlides = [
+  { id: "R7uHPy_HtuQ", title: "Cross and Die", meta: "Full movie · PureNolly Premium TV" },
+  { id: "SgoyaIerG_M", title: "Okwu Na Uka", meta: "Full movie · THE FLICK ONLINE" },
+  { id: "H6kUEOCOpa8", title: "Pawpaw and His Oga's Daughter", meta: "Full movie · Nolly Great Movies" },
+  { id: "tsdf839gvyk", title: "Ukwa Achi Na Aka", meta: "Full movie · YUMMY NOLLYWOOD MOVIES" },
+];

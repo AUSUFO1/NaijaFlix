@@ -2,8 +2,9 @@ import Logo from "@/components/Logo";
 import Row from "@/components/Row";
 import AdSlot from "@/components/AdSlot";
 import { SearchIcon, PlayIcon } from "@/components/Icons";
+import HeroCarousel from "@/components/HeroCarousel";
 import ThemeToggle from "@/components/ThemeToggle";
-import { trending, decades, reels, actors, chips } from "@/lib/placeholder";
+import { heroSlides, trending, decades, reels, actors, chips } from "@/lib/placeholder";
 
 export default function Home() {
   return (
@@ -18,18 +19,13 @@ export default function Home() {
       </header>
 
       <main>
-        <section className="hero">
-          <p className="eyebrow">Featured classic</p>
-          <h1>Sample Title 1</h1>
-          <p className="hero-meta"><span className="year">1998</span> Comedy · Placeholder description of the featured film goes here in one or two lines.</p>
-          <a href="/movie/sample-title-1" className="btn btn-gold"><PlayIcon /> Play</a>
-        </section>
+        <HeroCarousel slides={heroSlides} />
 
         <nav className="chips" aria-label="Quick filters">
           {chips.map((c) => <a key={c} href={`/browse?filter=${encodeURIComponent(c)}`} className="chip">{c}</a>)}
         </nav>
 
-        <Row title="Trending nostalgia" movies={trending} />
+        <Row title="Trending nostalgia" movies={trending} href="/browse?sort=trending" />
         <AdSlot id="home-1" />
 
         <section className="section" aria-labelledby="reels">
@@ -47,7 +43,7 @@ export default function Home() {
         {decades.map((d) => (
           <div key={d.label}>
             
-            <Row title={d.label} movies={d.movies} />
+            <Row title={d.label} movies={d.movies} href={`/browse?decade=${encodeURIComponent(d.label)}`} />
           </div>
         ))}
 
