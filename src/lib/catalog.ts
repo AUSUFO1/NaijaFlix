@@ -1,7 +1,8 @@
-// Temporary catalog until D1 is connected (ADR 0003). Real YouTube uploads, all checked as embeddable.
-// Cast, running time and story come from each channel's own upload details; stories are short summaries in our words.
-// Release year stays empty until checked (TMDB or the rights holder): the upload date is not the release year.
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+// Catalog reads from the D1 database (ADR 0003). Only active films are ever shown.
 export type Film = {
+  id: number;
   slug: string;
   title: string;
   youtubeId: string;
@@ -12,55 +13,55 @@ export type Film = {
   genres: string[];
   cast: string[];
   description?: string;
+  poster?: string;
 };
 
-export const films: Film[] = [
-  {
-    slug: "cross-and-die",
-    title: "Cross and Die",
-    youtubeId: "R7uHPy_HtuQ",
-    channel: "PureNolly Premium TV",
-    channelUrl: "https://www.youtube.com/@purenollypremiumtv",
-    minutes: 76,
-    genres: ["Comedy", "Family"],
-    cast: ["Osita Iheme", "Chinedu Ikedieze", "Rita Edochie"],
-    description: "Aki and Pawpaw play two stubborn brothers whose endless fighting turns their home and their village upside down.",
-  },
-  {
-    slug: "okwu-na-uka",
-    title: "Okwu Na Uka",
-    youtubeId: "SgoyaIerG_M",
-    channel: "THE FLICK ONLINE",
-    channelUrl: "https://www.youtube.com/@theflickonline",
-    minutes: 70,
-    genres: ["Comedy", "Family"],
-    cast: ["Osita Iheme", "Chinedu Ikedieze"],
-    description: "Two troublesome children, Aki and Pawpaw, make it their mission to ruin their father's peace with one prank after another.",
-  },
-  {
-    slug: "my-ogas-daughter-is-a-green-snake",
-    title: "My Oga's Daughter Is a Green Snake",
-    youtubeId: "H6kUEOCOpa8",
-    channel: "Nolly Great Movies",
-    channelUrl: "https://www.youtube.com/@NollyGreatMovies",
-    minutes: 96,
-    genres: ["Comedy"],
-    cast: ["Osita Iheme"],
-    description: "Pawpaw and his boss's daughter go head to head in a battle of tricks. Only one of them can win.",
-  },
-  {
-    slug: "ukwa-achi-na-aka",
-    title: "Ukwa Achi Na Aka",
-    youtubeId: "tsdf839gvyk",
-    channel: "YUMMY NOLLYWOOD MOVIES",
-    channelUrl: "https://www.youtube.com/@yummynolly",
-    minutes: 217,
-    genres: ["Comedy", "Drama"],
-    cast: ["Nkem Owoh", "Sam Loco Efe", "Amaechi Muonagor", "Patience Ozokwor"],
-    description: "After his brother dies, Ukwa leaves the city and goes back to the village, and trouble follows him everywhere he goes.",
-  },
-];
+type Row = {
+  id: number; slug: string; title: string; year: number | null; minutes: number | null; description: string | null;
+  youtube_id: string; channel_name: string; channel_url: string; poster: string | null; cast_list: string | null; genre_list: string | null;
+};
 
-export const getFilm = (slug: string) => films.find((f) => f.slug === slug);
+export async function db() {
+  return (await getCloudflareContext({ async: true })).env.DB;
+}
+
+const SELECT = `
+  SELECT m.id, m.slug, m.title, m.year, m.minutes, m.description, m.youtube_id, m.channel_name, m.channel_url, m.poster,
+    (SELECT group_concat(name, '|') FROM (SELECT a.name FROM movie_actors ma JOIN actors a ON a.id = ma.actor_id WHERE ma.movie_id = m.id ORDER BY ma.position)) AS cast_list,
+    (SELECT group_concat(g.name, '|') FROM movie_genres mg JOIN genres g ON g.id = mg.genre_id WHERE mg.movie_id = m.id) AS genre_list
+  FROM movies m WHERE m.status = 'active'`;
+
+const toFilm = (r: Row): Film => ({
+  id: r.id,
+  slug: r.slug,
+  title: r.title,
+  youtubeId: r.youtube_id,
+  channel: r.channel_name,
+  channelUrl: r.channel_url,
+  year: r.year ?? undefined,
+  minutes: r.minutes ?? undefined,
+  description: r.description ?? undefined,
+  poster: r.poster ?? undefined,
+  cast: r.cast_list ? r.cast_list.split("|") : [],
+  genres: r.genre_list ? r.genre_list.split("|") : [],
+});
+
+export async function listFilms(opts: { featured?: boolean; limit?: number } = {}) {
+  const sql = `${SELECT}${opts.featured ? " AND m.featured = 1" : ""} ORDER BY m.created_at DESC, m.id LIMIT ?`;
+  const { results } = await (await db()).prepare(sql).bind(opts.limit ?? 50).all<Row>();
+  return results.map(toFilm);
+}
+
+export async function getFilm(slug: string) {
+  const row = await (await db()).prepare(`${SELECT} AND m.slug = ?`).bind(slug).first<Row>();
+  return row ? toFilm(row) : undefined;
+}
+
 export const thumb = (id: string, size: "maxresdefault" | "hqdefault" = "hqdefault") => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 export const runtime = (m?: number) => (m ? (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`) : undefined);
+
+// Accepts youtube.com/watch?v=, youtu.be/, /shorts/, /embed/ links and returns the 11-character video id.
+export function youtubeIdFrom(url: string) {
+  const m = url.trim().match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}

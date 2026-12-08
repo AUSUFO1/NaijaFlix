@@ -4,10 +4,11 @@ import Row from "@/components/Row";
 import AdSlot from "@/components/AdSlot";
 import { PlayIcon } from "@/components/Icons";
 import HeroCarousel from "@/components/HeroCarousel";
-import { films } from "@/lib/catalog";
+import { listFilms } from "@/lib/catalog";
 import { trending, decades, reels, actors, chips } from "@/lib/placeholder";
 
-export default function Home() {
+export default async function Home() {
+  const films = await listFilms({ featured: true, limit: 6 });
   return (
     <>
       <Header />

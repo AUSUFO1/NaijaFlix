@@ -5,17 +5,13 @@ import Footer from "@/components/Footer";
 import Player from "@/components/Player";
 import Share from "@/components/Share";
 import AdSlot from "@/components/AdSlot";
-import { films, getFilm, thumb, runtime } from "@/lib/catalog";
+import { getFilm, listFilms, thumb, runtime } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return films.map((f) => ({ slug: f.slug }));
-}
-
 // Each movie gets its own title and preview picture, so WhatsApp and Google show it properly.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const film = getFilm((await params).slug);
+  const film = await getFilm((await params).slug);
   if (!film) return { title: "Movie not found" };
   const desc = film.description ?? `Watch ${film.title}, a classic Nollywood film, free on Naijaflix. Plays from ${film.channel} on YouTube.`;
   return {
@@ -27,9 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MoviePage({ params }: Props) {
-  const film = getFilm((await params).slug);
+  const film = await getFilm((await params).slug);
   if (!film) notFound();
-  const more = films.filter((f) => f.slug !== film.slug);
+  const more = (await listFilms({ limit: 12 })).filter((f) => f.slug !== film.slug);
 
   return (
     <>

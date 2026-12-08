@@ -15,7 +15,16 @@
     }
   ],
   // Plain (non-secret) settings go in "vars" so every deploy keeps them.
-  // D1 binding is added when the database is created (see docs/adr/0003).
+  // Catalog database (docs/adr/0003). database_id is a placeholder for local use only:
+  // replace it with the real id after `wrangler d1 create naijaflix` on the Cloudflare account.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "naijaflix",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
     "enabled": true
   }
