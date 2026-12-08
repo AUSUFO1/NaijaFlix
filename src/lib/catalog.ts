@@ -70,3 +70,62 @@ export function youtubeIdFrom(url: string) {
 export function posterUrl(path: string | null | undefined) {
   return path ?? undefined;
 }
+
+// ---- Browse, search and home sections. Everything comes from D1, nothing is hard-coded. ----
+export type Filters = { q?: string; genre?: string; actor?: string; decade?: string };
+
+export async function searchFilms(f: Filters, limit = 60) {
+  const where: string[] = [];
+  const args: (string | number)[] = [];
+  if (f.q) {
+    where.push(`(m.title LIKE ? OR EXISTS (SELECT 1 FROM movie_actors ma JOIN actors a ON a.id = ma.actor_id WHERE ma.movie_id = m.id AND a.name LIKE ?))`);
+    args.push(`%${f.q}%`, `%${f.q}%`);
+  }
+  if (f.genre) {
+    where.push(`EXISTS (SELECT 1 FROM movie_genres mg JOIN genres g ON g.id = mg.genre_id WHERE mg.movie_id = m.id AND g.name = ?)`);
+    args.push(f.genre);
+  }
+  if (f.actor) {
+    where.push(`EXISTS (SELECT 1 FROM movie_actors ma JOIN actors a ON a.id = ma.actor_id WHERE ma.movie_id = m.id AND a.name = ?)`);
+    args.push(f.actor);
+  }
+  const d = f.decade?.match(/^(\d{4})s$/);
+  if (d) { where.push(`m.year BETWEEN ? AND ?`); args.push(+d[1], +d[1] + 9); }
+  const sql = `${SELECT}${where.map((w) => ` AND ${w}`).join("")} ORDER BY m.year IS NULL, m.year DESC, m.title LIMIT ?`;
+  const { results } = await (await db()).prepare(sql).bind(...args, limit).all<Row>();
+  return results.map(toFilm);
+}
+
+// Genres and decades that actually have films, with counts, for chips and rows.
+export async function listGenres() {
+  const { results } = await (await db()).prepare(
+    `SELECT g.name, count(*) AS n FROM genres g JOIN movie_genres mg ON mg.genre_id = g.id JOIN movies m ON m.id = mg.movie_id AND m.status = 'active' GROUP BY g.id ORDER BY n DESC, g.name`,
+  ).all<{ name: string; n: number }>();
+  return results;
+}
+
+export async function listDecades() {
+  const { results } = await (await db()).prepare(
+    `SELECT (year / 10) * 10 AS decade, count(*) AS n FROM movies WHERE status = 'active' AND year IS NOT NULL GROUP BY decade ORDER BY decade`,
+  ).all<{ decade: number; n: number }>();
+  return results.map((r) => ({ label: `${r.decade}s`, n: r.n }));
+}
+
+export async function listActors(limit = 20) {
+  const { results } = await (await db()).prepare(
+    `SELECT a.name, count(*) AS n FROM actors a JOIN movie_actors ma ON ma.actor_id = a.id JOIN movies m ON m.id = ma.movie_id AND m.status = 'active' GROUP BY a.id ORDER BY n DESC, a.name LIMIT ?`,
+  ).bind(limit).all<{ name: string; n: number }>();
+  return results;
+}
+
+export type Reel = { id: number; platform: string; embedUrl: string; creator: string; creatorUrl: string; caption?: string };
+export async function listReels(limit = 12) {
+  const { results } = await (await db()).prepare(
+    `SELECT id, platform, embed_url, creator_handle, creator_url, caption FROM reels WHERE status = 'active' ORDER BY created_at DESC LIMIT ?`,
+  ).bind(limit).all<{ id: number; platform: string; embed_url: string; creator_handle: string; creator_url: string; caption: string | null }>();
+  return results.map((r) => ({ id: r.id, platform: r.platform, embedUrl: r.embed_url, creator: r.creator_handle, creatorUrl: r.creator_url, caption: r.caption ?? undefined }));
+}
+
+// Turns a film into the small card shape used by rows and grids.
+export const toCard = (f: Film) => ({ slug: f.slug, title: f.title, year: f.year, hue: 20 + (f.id * 7) % 22, poster: f.poster });
+export type Card = { slug: string; title: string; year?: number; hue: number; poster?: string };

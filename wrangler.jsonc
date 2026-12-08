@@ -21,7 +21,7 @@
     {
       "binding": "DB",
       "database_name": "naijaflix",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "738d8d00-7299-4c7d-8f93-5e0fbb297618",
       "migrations_dir": "migrations"
     }
   ],

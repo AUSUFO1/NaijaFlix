@@ -222,3 +222,12 @@ a { color: inherit; text-decoration: none; }
 .movie-head { display: flex; gap: 16px; align-items: flex-start; }
 .movie-poster { width: 96px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: none; }
 @media (min-width: 768px) { .movie-poster { width: 140px; } }
+
+/* Browse */
+.browse { max-width: 1200px; margin: 0 auto; padding: 24px 0 48px; }
+.browse > .eyebrow, .browse > h1, .browse > .muted, .browse > .empty { padding: 0 16px; }
+.browse-chips { padding-top: 12px; }
+.chip-on { background: var(--gold-solid); border-color: var(--gold-solid); color: var(--on-gold); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 4px 16px; }
+.grid .card { width: auto; }
+.empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 24px; }

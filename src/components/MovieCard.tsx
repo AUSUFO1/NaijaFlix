@@ -1,4 +1,4 @@
-import type { Movie } from "@/lib/placeholder";
+import type { Card as Movie } from "@/lib/catalog";
 
 // Clean poster card: picture on top, title strip underneath (like app-style catalogues).
 // When no poster exists yet, a designed placeholder with the title is shown.

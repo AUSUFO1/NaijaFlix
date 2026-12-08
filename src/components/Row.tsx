@@ -1,4 +1,4 @@
-import type { Movie } from "@/lib/placeholder";
+import type { Card as Movie } from "@/lib/catalog";
 import MovieCard from "./MovieCard";
 
 export default function Row({ title, movies, href }: { title: string; movies: Movie[]; href?: string }) {
