@@ -6,6 +6,9 @@ import { PlayIcon } from "@/components/Icons";
 import HeroCarousel from "@/components/HeroCarousel";
 import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard } from "@/lib/catalog";
 
+// Read from D1 on each request (the database is not available at build time).
+export const dynamic = "force-dynamic";
+
 // Every section is built from the D1 database. A section with no films is simply not shown.
 export default async function Home() {
   const [featured, latest, genres, decades, actors, reels] = await Promise.all([
