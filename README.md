@@ -4,6 +4,8 @@ Free, no-signup home for classic Nollywood nostalgia. **Embed first, license nex
 
 Decisions live in [docs/adr](docs/adr/README.md). This file holds every plan needed to build and run the project.
 
+**Live:** https://naijaflix.oabubakar2019.workers.dev (every push to `main` deploys through Cloudflare Workers Builds; D1 database `naijaflix`).
+
 ## 1. Vision
 - One clean place to find old Nollywood classics (Mr Ibu, Aki na Pawpaw and more) that are scattered across YouTube.
 - Search and filter by name, year, actor, genre. No signup, no login. Land and watch.
