@@ -1,0 +1,15 @@
+# Architecture Decision Records
+
+One short file per decision. Format: Status, Context, Decision, Consequences. Never edit an accepted ADR to change history: write a new one that supersedes it.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-embed-only-no-rehosting.md) | Embed-only, never re-host video | Accepted |
+| [0002](0002-nextjs-on-cloudflare-workers.md) | Next.js 16 + OpenNext on Cloudflare Workers (free plan) | Accepted |
+| [0003](0003-d1-for-catalog.md) | Cloudflare D1 for the catalog | Accepted |
+| [0004](0004-design-system.md) | Warm dark + gold design system | Accepted |
+| [0005](0005-performance-and-ad-slots.md) | Mobile performance rules and reserved ad slots | Accepted |
+| [0006](0006-clip-identification-stages.md) | Clip identification in stages | Accepted |
+| [0007](0007-licensing-and-r2.md) | Licensing before hosting; R2 only for licensed titles | Accepted |
+
+Template: copy any file and change the number and text.
