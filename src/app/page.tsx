@@ -4,7 +4,7 @@ import Row from "@/components/Row";
 import Rail from "@/components/Rail";
 import AdSlot from "@/components/AdSlot";
 import { PlayIcon } from "@/components/Icons";
-import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard, thumb, youtubeIdFrom } from "@/lib/catalog";
+import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard, thumb, youtubeIdFrom, initials } from "@/lib/catalog";
 
 // Read from D1 on each request (the database is not available at build time).
 export const dynamic = "force-dynamic";
@@ -65,11 +65,11 @@ export default async function Home() {
 
         {actors.length > 0 && (
           <section className="section" aria-labelledby="actors">
-            <h2 id="actors" className="h2">Browse by actor</h2>
+            <div className="row-head"><h2 id="actors" className="h2">Browse by actor</h2><a href="/actors" className="more">More <span aria-hidden="true">›</span></a></div>
             <Rail label="Actors">
               {actors.map((a) => (
                 <a key={a.name} href={`/browse?actor=${encodeURIComponent(a.name)}`} className="actor">
-                  <span className="avatar">{a.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+                  <span className="avatar">{initials(a.name)}</span>
                   <span>{a.name}</span>
                 </a>
               ))}

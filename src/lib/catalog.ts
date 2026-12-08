@@ -139,3 +139,17 @@ const allSettings = cache(async () => {
 export async function getSetting(key: string) {
   return (await allSettings())[key];
 }
+
+// Actor profile: film count, top genres and frequent co-stars (all from D1).
+export async function actorProfile(name: string) {
+  const d = await db();
+  const a = await d.prepare(`SELECT a.id, a.name, count(m.id) AS n FROM actors a JOIN movie_actors ma ON ma.actor_id = a.id JOIN movies m ON m.id = ma.movie_id AND m.status = 'active' WHERE a.name = ? GROUP BY a.id`).bind(name).first<{ id: number; name: string; n: number }>();
+  if (!a) return null;
+  const [genres, costars] = await Promise.all([
+    d.prepare(`SELECT g.name, count(*) AS n FROM movie_actors ma JOIN movies m ON m.id = ma.movie_id AND m.status = 'active' JOIN movie_genres mg ON mg.movie_id = m.id JOIN genres g ON g.id = mg.genre_id WHERE ma.actor_id = ? GROUP BY g.id ORDER BY n DESC LIMIT 4`).bind(a.id).all<{ name: string; n: number }>(),
+    d.prepare(`SELECT o.name, count(*) AS n FROM movie_actors ma JOIN movie_actors mo ON mo.movie_id = ma.movie_id AND mo.actor_id <> ma.actor_id JOIN actors o ON o.id = mo.actor_id JOIN movies m ON m.id = ma.movie_id AND m.status = 'active' WHERE ma.actor_id = ? GROUP BY o.id ORDER BY n DESC, o.name LIMIT 8`).bind(a.id).all<{ name: string; n: number }>(),
+  ]);
+  return { name: a.name, films: a.n, genres: genres.results, costars: costars.results };
+}
+
+export const initials = (name: string) => name.split(/[\s.-]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
