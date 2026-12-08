@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Share row: WhatsApp first (most sharing happens there), then Facebook, X, Telegram and copy link.
 // On phones a "More" button opens the phone's own share sheet. Plain links: no tracking scripts.
 export default function Share({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
+  // "More" opens the phone's own share menu. Computers without one don't get the button.
+  const [canNative, setCanNative] = useState(false);
+  useEffect(() => { setCanNative(typeof navigator.share === "function"); }, []);
   const url = () => window.location.href;
   const msg = () => `Remember this? Watch ${title} free on Naijaflix`;
   const open = (href: string) => window.open(href, "_blank", "noopener,width=640,height=560");
@@ -25,7 +28,7 @@ export default function Share({ title }: { title: string }) {
     try { await navigator.clipboard.writeText(url()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
   };
   const native = async () => {
-    if (navigator.share) { try { await navigator.share({ title, text: msg(), url: url() }); } catch {} } else copy();
+    try { await navigator.share({ title, text: msg(), url: url() }); } catch {}
   };
 
   return (
@@ -44,9 +47,11 @@ export default function Share({ title }: { title: string }) {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
           )}
         </button>
-        <button type="button" className="s-btn s-more" onClick={native} aria-label="More ways to share" title="More">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
-        </button>
+        {canNative && (
+          <button type="button" className="s-btn s-more" onClick={native} aria-label="More ways to share" title="More">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+          </button>
+        )}
       </div>
       <span className="share-note" aria-live="polite">{copied ? "Link copied" : ""}</span>
     </div>
