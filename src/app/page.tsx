@@ -1,25 +1,19 @@
-import Logo from "@/components/Logo";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import Row from "@/components/Row";
 import AdSlot from "@/components/AdSlot";
-import { SearchIcon, PlayIcon } from "@/components/Icons";
+import { PlayIcon } from "@/components/Icons";
 import HeroCarousel from "@/components/HeroCarousel";
-import ThemeToggle from "@/components/ThemeToggle";
-import { heroSlides, trending, decades, reels, actors, chips } from "@/lib/placeholder";
+import { films } from "@/lib/catalog";
+import { trending, decades, reels, actors, chips } from "@/lib/placeholder";
 
 export default function Home() {
   return (
     <>
-      <header className="topbar">
-        <Logo />
-        <form action="/browse" className="search" role="search">
-          <SearchIcon />
-          <input name="q" type="search" placeholder="Search a movie or actor" aria-label="Search a movie or actor" />
-        </form>
-        <ThemeToggle />
-      </header>
+      <Header />
 
       <main>
-        <HeroCarousel slides={heroSlides} />
+        <HeroCarousel slides={films.map((f) => ({ id: f.youtubeId, slug: f.slug, title: f.title, meta: `Full movie · ${f.channel}` }))} />
 
         <nav className="chips" aria-label="Quick filters">
           {chips.map((c) => <a key={c} href={`/browse?filter=${encodeURIComponent(c)}`} className="chip">{c}</a>)}
@@ -70,11 +64,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="footer">
-        <Logo />
-        <p className="muted">Classic Nollywood, found in one place. Films play from their original YouTube channels. We do not host any video.</p>
-        <nav aria-label="Footer"><a href="/about">About</a><a href="/contact">Contact</a><a href="/takedown">Takedown</a></nav>
-      </footer>
+      <Footer />
     </>
   );
 }

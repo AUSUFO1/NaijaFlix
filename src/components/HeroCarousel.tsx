@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PlayIcon } from "./Icons";
 
-export type Slide = { id: string; title: string; meta: string };
+export type Slide = { id: string; slug: string; title: string; meta: string };
 
 // Cinematic hero: full-bleed picture with a slow Ken Burns drift, crossfade, glass controls.
 // Pictures are the official YouTube thumbnails of the films (embed-only, ADR 0001).
@@ -90,8 +90,8 @@ export default function HeroCarousel({ slides }: { slides: Slide[] }) {
         <h1>{cur.title}</h1>
         <p className="hero-meta">{cur.meta}</p>
         <div className="hero-actions">
-          <a href={`/movie/${cur.id}`} className="btn btn-gold"><PlayIcon /> Play</a>
-          <a href={`/movie/${cur.id}`} className="btn glass-btn">Details</a>
+          <a href={`/movie/${cur.slug}`} className="btn btn-gold"><PlayIcon /> Play</a>
+          <a href={`/movie/${cur.slug}`} className="btn glass-btn">Details</a>
         </div>
         <div className="dots" role="tablist" aria-label="Choose slide">
           {slides.map((s, k) => (
