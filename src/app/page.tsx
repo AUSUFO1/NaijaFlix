@@ -2,9 +2,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Row from "@/components/Row";
 import Rail from "@/components/Rail";
+import Reels from "@/components/Reels";
 import AdSlot from "@/components/AdSlot";
-import { PlayIcon } from "@/components/Icons";
-import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard, thumb, youtubeIdFrom, initials } from "@/lib/catalog";
+import { listFilms, searchFilms, listGenres, listDecades, listActors, listReels, toCard, toReelItems, initials } from "@/lib/catalog";
 
 // Read from D1 on each request (the database is not available at build time).
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function Home() {
     listGenres(),
     listDecades(),
     listActors(12),
-    listReels(8),
+    listReels(12),
   ]);
   const genreRows = await Promise.all(genres.slice(0, 4).map(async (g) => ({ label: g.name, films: await searchFilms({ genre: g.name }, 8) })));
   const decadeRows = await Promise.all(decades.map(async (d) => ({ label: d.label, films: await searchFilms({ decade: d.label }, 8) })));
@@ -40,18 +40,7 @@ export default async function Home() {
         {reels.length > 0 && (
           <section className="section" aria-labelledby="reels">
             <h2 id="reels" className="h2">Reels</h2>
-            <Rail label="Reels">
-              {reels.map((r) => {
-                const vid = youtubeIdFrom(r.embedUrl);
-                return (
-                  <a key={r.id} href={r.embedUrl} target="_blank" rel="noopener" className="reel" aria-label={`${r.caption ?? "Reel"} by ${r.creator}`}>
-                    {vid && <img src={thumb(vid, "hqdefault")} alt="" loading="lazy" className="reel-img" />}
-                    <span className="reel-play"><PlayIcon size={22} /></span>
-                    <span className="reel-credit">{r.creator}<small>{r.platform === "youtube" ? "YouTube Shorts" : r.platform}</small></span>
-                  </a>
-                );
-              })}
-            </Rail>
+            <Reels reels={toReelItems(reels)} />
           </section>
         )}
 

@@ -5,7 +5,14 @@ import { submitRequest, submitSourceSuggestion, submitTakedown, type FormState }
 
 function Status({ state }: { state: FormState }) {
   if (!state) return null;
-  return <p className={state.ok ? "form-ok" : "form-err"} role={state.ok ? "status" : "alert"}>{state.message}</p>;
+  return (
+    <div className={state.ok ? "form-ok" : "form-err"} role={state.ok ? "status" : "alert"}>
+      <p>{state.message}</p>
+      {state.matches && state.matches.length > 0 && (
+        <ul className="form-matches">{state.matches.map((m) => <li key={m.href}><a href={m.href}>▶ {m.title}</a></li>)}</ul>
+      )}
+    </div>
+  );
 }
 
 // Hidden from people; simple bots fill it in and get ignored.
@@ -17,6 +24,18 @@ const Trap = () => (
 
 export function RequestForm({ initialTitle = "" }: { initialTitle?: string }) {
   const [state, action, pending] = useActionState(submitRequest, null);
+  // We may already have it: show the matches, with a way to send the request anyway.
+  if (state?.ok && state.matches) return (
+    <div className="form">
+      <Status state={state} />
+      <form action={action}>
+        <Trap />
+        <input type="hidden" name="title" value={state.value ?? ""} />
+        <input type="hidden" name="force" value="1" />
+        <button className="btn btn-ghost" disabled={pending}>{pending ? "Sending…" : "None of these, send my request"}</button>
+      </form>
+    </div>
+  );
   if (state?.ok) return <Status state={state} />;
   return (
     <form action={action} className="form">

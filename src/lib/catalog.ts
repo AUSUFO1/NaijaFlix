@@ -118,12 +118,24 @@ export async function listActors(limit = 20) {
   return results;
 }
 
-export type Reel = { id: number; platform: string; embedUrl: string; creator: string; creatorUrl: string; caption?: string };
-export async function listReels(limit = 12) {
+export type Reel = { id: number; platform: string; embedUrl: string; creator: string; creatorUrl: string; caption?: string; movie?: { slug: string; title: string } };
+export async function listReels(limit = 12, movieId?: number) {
   const { results } = await (await db()).prepare(
-    `SELECT id, platform, embed_url, creator_handle, creator_url, caption FROM reels WHERE status = 'active' ORDER BY created_at DESC LIMIT ?`,
-  ).bind(limit).all<{ id: number; platform: string; embed_url: string; creator_handle: string; creator_url: string; caption: string | null }>();
-  return results.map((r) => ({ id: r.id, platform: r.platform, embedUrl: r.embed_url, creator: r.creator_handle, creatorUrl: r.creator_url, caption: r.caption ?? undefined }));
+    `SELECT r.id, r.platform, r.embed_url, r.creator_handle, r.creator_url, r.caption, m.slug, m.title FROM reels r
+     LEFT JOIN movies m ON m.id = r.movie_id AND m.status = 'active'
+     WHERE r.status = 'active' ${movieId ? "AND r.movie_id = ?" : ""} ORDER BY r.created_at DESC, r.id LIMIT ?`,
+  ).bind(...(movieId ? [movieId, limit] : [limit])).all<{ id: number; platform: string; embed_url: string; creator_handle: string; creator_url: string; caption: string | null; slug: string | null; title: string | null }>();
+  return results.map((r): Reel => ({ id: r.id, platform: r.platform, embedUrl: r.embed_url, creator: r.creator_handle, creatorUrl: r.creator_url, caption: r.caption ?? undefined, movie: r.slug ? { slug: r.slug, title: r.title! } : undefined }));
+}
+
+// Where a reel plays inside our page (no trip to YouTube or Instagram).
+export function reelEmbed(r: { platform: string; embedUrl: string }) {
+  if (r.platform === "instagram") {
+    const code = r.embedUrl.match(/instagram\.com\/(?:reel|reels|p)\/([A-Za-z0-9_-]+)/)?.[1];
+    return code ? { src: `https://www.instagram.com/reel/${code}/embed/`, thumb: undefined } : null;
+  }
+  const id = youtubeIdFrom(r.embedUrl);
+  return id ? { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${id}`, thumb: thumb(id, "hqdefault") } : null;
 }
 
 // Turns a film into the small card shape used by rows and grids.
@@ -153,3 +165,9 @@ export async function actorProfile(name: string) {
 }
 
 export const initials = (name: string) => name.split(/[\s.-]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+// Reels ready for the client player: only ones we can embed.
+export const toReelItems = (reels: Reel[]) => reels.flatMap((r) => {
+  const e = reelEmbed(r);
+  return e ? [{ id: r.id, src: e.src, thumb: e.thumb, platform: r.platform, creator: r.creator, creatorUrl: r.creatorUrl, caption: r.caption, movie: r.movie }] : [];
+});

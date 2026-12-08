@@ -1,10 +1,16 @@
 // Turns data/candidates.json into seed SQL for the best N classic films.
-// Usage: node scripts/build-catalog.mjs [N]  -> writes seed/0002_catalog.sql and prints the picks
-import { readFileSync, writeFileSync } from "node:fs";
+// Usage: node scripts/build-catalog.mjs [N] [out.sql]  -> writes the seed file and prints the picks
+// Films already in any other seed file (same video or same title) are skipped.
+import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 
 const N = Number(process.argv[2] ?? 100);
+const OUT = process.argv[3] ?? "seed/0002_catalog.sql";
+const earlier = readdirSync("seed").filter((f) => f.endsWith(".sql") && `seed/${f}` !== OUT).map((f) => readFileSync(`seed/${f}`, "utf8")).join("\n");
 const all = JSON.parse(readFileSync("data/candidates.json", "utf8"));
-const have = new Set(["R7uHPy_HtuQ", ...[...readFileSync("seed/0001_first_films.sql", "utf8").matchAll(/'([A-Za-z0-9_-]{11})'/g)].map((m) => m[1])]);
+const have = new Set([...earlier.matchAll(/'([A-Za-z0-9_-]{11})'/g)].map((m) => m[1]));
+const MOVIE_ROW = /INSERT OR IGNORE INTO movies \(slug[^)]*\) VALUES \('([^']*)', '((?:[^']|'')*)'/g;
+const haveTitles = new Set([...earlier.matchAll(MOVIE_ROW)].map((m) => m[2].replace(/''/g, "'").toLowerCase()));
+const haveSlugs = [...earlier.matchAll(MOVIE_ROW)].map((m) => m[1]);
 
 // Known classic actors: title text -> proper name. Order matters (longer first).
 const ACTORS = [
@@ -30,7 +36,7 @@ const GENRES = [
   ["Family", /mother|father|daughter|\bson\b|brother|sister|family|in.?law|orphan|child/i],
   ["Thriller", /blood money|ritual|evil|wicked|occult|witch|ghost|devil|revenge|kill|secret|dangerous/i],
 ];
-const SKIP = /popular demand|go gaga|burst out|curiosity made|interview|ghanaian|en fran|part\s?1|pt\.?\s?1|\b1\s*$|lastest|latest|4k|\b2\b\s*\(|\s2\s*\(|dangerous beauty 2|desperate search 2/i;
+const SKIP = /new released|brand new|released today|be the first|chelsea|liverpool|[^\x00-\x7F‘’]{3}|popular demand|go gaga|burst out|curiosity made|interview|ghanaian|en fran|part\s?1|pt\.?\s?1|\b1\s*$|lastest|latest|4k|\b2\b\s*\(|\s2\s*\(|dangerous beauty 2|desperate search 2/i;
 
 const titleCase = (s) => s.toLowerCase().replace(/(^|[\s(\-:'"])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(And|Of|The|In|On|A|To|For|With|At|By|Is)\b(?!$)/g, (w, _1, i) => (i === 0 ? w : w.toLowerCase())).replace(/^./, (c) => c.toUpperCase());
 function cleanTitle(raw) {
@@ -47,13 +53,17 @@ const q = (s) => (s == null ? "NULL" : `'${String(s).replace(/'/g, "''")}'`);
 const NEW = /202[3-6]|latest|new movie|trending|exclusive|just released/i;
 const OLD = /\bold\b|classic|throwback|vintage|legend|\b(19[89]\d|200\d|201[0-2])\b|nostalg/i;
 const picks = [];
-const seenTitle = new Set();
+const seenTitle = new Set(haveTitles);
 for (const c of all) {
   if (picks.length >= N) break;
   if (have.has(c.youtube_id) || NEW.test(c.title) || SKIP.test(c.title)) continue;
-  if (!(OLD.test(c.title) || OLD.test(c.description.slice(0, 300)) || c.published < "2019")) continue;
+  // Classic only: the title says so, or it was uploaded before 2019.
+  if (!(OLD.test(c.title) || c.published < "2019")) continue;
   const title = cleanTitle(c.title);
   if (!title || seenTitle.has(title.toLowerCase())) continue;
+  // No clickbait sentences, sequels, or titles that are only an actor's name.
+  if (title.length > 42 || /\s(1|2|3|ii)\.?$|award winning|nigerian movies|_full|\b\d{4}$/i.test(title)) continue;
+  if (ACTORS.some(([re]) => new RegExp("^(" + re + ")$", "i").test(title.trim()))) continue;
   const hay = `${c.title} ${c.tags.join(" ")}`;
   const cast = [];
   for (const [re, name] of ACTORS) if (new RegExp(`\\b(${re})\\b`, "i").test(hay) && !cast.includes(name)) cast.push(name);
@@ -65,7 +75,7 @@ for (const c of all) {
   picks.push({ ...c, title, cast: cast.slice(0, 5), genres, year: year ? +year : null });
 }
 
-const slugs = new Set(["cross-and-die", "okwu-na-uka", "my-ogas-daughter-is-a-green-snake", "ukwa-achi-na-aka"]);
+const slugs = new Set([...haveSlugs, "cross-and-die", "okwu-na-uka", "my-ogas-daughter-is-a-green-snake", "ukwa-achi-na-aka"]);
 const sql = ["-- First catalog import from the YouTube Data API (scripts/collect-films.mjs + build-catalog.mjs).", "-- Embeddable, public, 60+ minutes, credited to the uploading channel."];
 for (const p of picks) {
   let slug = slugify(p.title);
@@ -82,6 +92,6 @@ for (const p of picks) {
     sql.push(`INSERT OR IGNORE INTO movie_actors (movie_id, actor_id, position) VALUES ((SELECT id FROM movies WHERE slug = ${q(slug)}), (SELECT id FROM actors WHERE name = ${q(a)}), ${i});`);
   });
 }
-writeFileSync("seed/0002_catalog.sql", sql.join("\n") + "\n");
+writeFileSync(OUT, sql.join("\n") + "\n");
 for (const p of picks) console.log(`${p.title} | ${p.genres.join("/")} | ${p.cast.join(", ")} | ${p.minutes}m | ${p.channel_name}`);
-console.log(`\n${picks.length} films -> seed/0002_catalog.sql`);
+console.log(`\n${picks.length} films -> ${OUT}`);

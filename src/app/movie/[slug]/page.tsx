@@ -5,7 +5,8 @@ import Footer from "@/components/Footer";
 import Player from "@/components/Player";
 import Share from "@/components/Share";
 import AdSlot from "@/components/AdSlot";
-import { getFilm, listFilms, thumb, runtime } from "@/lib/catalog";
+import Reels from "@/components/Reels";
+import { getFilm, listFilms, listReels, toReelItems, thumb, runtime } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,7 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MoviePage({ params }: Props) {
   const film = await getFilm((await params).slug);
   if (!film) notFound();
-  const more = (await listFilms({ limit: 12 })).filter((f) => f.slug !== film.slug);
+  const [more, clips] = await Promise.all([
+    listFilms({ limit: 12 }).then((l) => l.filter((f) => f.slug !== film.slug)),
+    listReels(12, film.id),
+  ]);
 
   return (
     <>
@@ -93,6 +97,13 @@ export default async function MoviePage({ params }: Props) {
               </a>
               <a href={`/takedown?movie=${film.slug}`} className="report">Report or request removal</a>
             </div>
+
+            {clips.length > 0 && (
+              <section className="clips" aria-labelledby="clips">
+                <h2 id="clips" className="label">Clips from this film</h2>
+                <Reels reels={toReelItems(clips)} title="Clips from this film" />
+              </section>
+            )}
           </section>
 
           <aside className="up-next" aria-labelledby="up-next">

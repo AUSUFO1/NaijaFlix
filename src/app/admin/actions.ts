@@ -24,6 +24,8 @@ export async function saveFilm(fd: FormData) {
   const title = s(fd, "title", 200);
   const yt = youtubeIdFrom(s(fd, "youtube", 300));
   if (!title || !yt) redirect(`/admin/films/${id ?? "new"}?error=${encodeURIComponent("Title and a valid YouTube link are needed.")}`);
+  const used = await d.prepare("SELECT id, title FROM movies WHERE youtube_id = ?").bind(yt).first<{ id: number; title: string }>();
+  if (used && used.id !== id) redirect(`/admin/films/${id ?? "new"}?error=${encodeURIComponent(`That YouTube video is already on the site as "${used.title}".`)}`);
   const fields = {
     title,
     year: n(fd, "year"),
