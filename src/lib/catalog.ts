@@ -57,7 +57,7 @@ export async function getFilm(slug: string) {
   return row ? toFilm(row) : undefined;
 }
 
-export const thumb = (id: string, size: "maxresdefault" | "hqdefault" = "hqdefault") => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
+export const thumb = (id: string, size: "maxresdefault" | "hqdefault" | "mqdefault" = "hqdefault") => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 export const runtime = (m?: number) => (m ? (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`) : undefined);
 
 // Accepts youtube.com/watch?v=, youtu.be/, /shorts/, /embed/ links and returns the 11-character video id.
@@ -127,5 +127,15 @@ export async function listReels(limit = 12) {
 }
 
 // Turns a film into the small card shape used by rows and grids.
-export const toCard = (f: Film) => ({ slug: f.slug, title: f.title, year: f.year, hue: 20 + (f.id * 7) % 22, poster: f.poster });
+export const toCard = (f: Film) => ({ slug: f.slug, title: f.title, year: f.year, hue: 20 + (f.id * 7) % 22, poster: f.poster ?? thumb(f.youtubeId, "mqdefault") });
 export type Card = { slug: string; title: string; year?: number; hue: number; poster?: string };
+
+// Site switches stored in D1 (migration 0002). Cached per request.
+import { cache } from "react";
+const allSettings = cache(async () => {
+  const { results } = await (await db()).prepare("SELECT key, value FROM settings").all<{ key: string; value: string }>().catch(() => ({ results: [] as { key: string; value: string }[] }));
+  return Object.fromEntries(results.map((r) => [r.key, r.value]));
+});
+export async function getSetting(key: string) {
+  return (await allSettings())[key];
+}
