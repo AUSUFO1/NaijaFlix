@@ -115,3 +115,17 @@ a { color: inherit; text-decoration: none; }
 .more { color: var(--muted); font-size: 13px; font-weight: 700; }
 .more:hover { color: var(--gold); }
 @media (min-width: 768px) { .row-head { padding-right: 40px; } }
+
+/* ---- Theme toggle: moon (light mode) and gold sun (dark mode) spin and swap ---- */
+.theme-btn { position: relative; overflow: hidden; }
+.theme-btn svg { position: absolute; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+.ico-moon { color: var(--text); transform: rotate(0) scale(1); opacity: 1; }
+.ico-sun { color: var(--gold-solid); transform: rotate(-120deg) scale(.4); opacity: 0; }
+:root[data-theme="dark"] .ico-moon { transform: rotate(120deg) scale(.4); opacity: 0; }
+:root[data-theme="dark"] .ico-sun { transform: rotate(0) scale(1); opacity: 1; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ico-moon { transform: rotate(120deg) scale(.4); opacity: 0; }
+  :root:not([data-theme="light"]) .ico-sun { transform: rotate(0) scale(1); opacity: 1; }
+}
+.theme-btn:active svg { transition-duration: .2s; }
+@media (prefers-reduced-motion: reduce) { .theme-btn svg { transition: opacity .2s; } }
