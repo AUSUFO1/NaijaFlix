@@ -41,7 +41,7 @@ const toFilm = (r: Row): Film => ({
   year: r.year ?? undefined,
   minutes: r.minutes ?? undefined,
   description: r.description ?? undefined,
-  poster: r.poster ?? undefined,
+  poster: posterUrl(r.poster),
   cast: r.cast_list ? r.cast_list.split("|") : [],
   genres: r.genre_list ? r.genre_list.split("|") : [],
 });
@@ -64,4 +64,9 @@ export const runtime = (m?: number) => (m ? (m >= 60 ? `${Math.floor(m / 60)}h $
 export function youtubeIdFrom(url: string) {
   const m = url.trim().match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   return m ? m[1] : null;
+}
+
+// Posters are shown straight from TMDB's image server (credited in the footer), never copied.
+export function posterUrl(path: string | null | undefined, size: "w342" | "w500" = "w342") {
+  return path ? `https://image.tmdb.org/t/p/${size}${path}` : undefined;
 }

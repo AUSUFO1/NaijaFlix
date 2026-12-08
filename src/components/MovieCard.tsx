@@ -6,7 +6,8 @@ export default function MovieCard({ movie }: { movie: Movie }) {
   return (
     <a href={`/movie/${movie.slug}`} className="card" style={{ ["--h" as string]: movie.hue }}>
       <span className="poster">
-        <span className="card-year">{movie.year}</span>
+        {movie.poster && <img src={movie.poster} alt="" loading="lazy" decoding="async" className="poster-img" />}
+        {movie.year && <span className="card-year">{movie.year}</span>}
       </span>
       <span className="card-cap">{movie.title}</span>
     </a>

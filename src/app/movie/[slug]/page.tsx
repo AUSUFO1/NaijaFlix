@@ -44,8 +44,13 @@ export default async function MoviePage({ params }: Props) {
 
         <div className="movie-grid">
           <section className="movie-info">
-            <p className="eyebrow gold">Nollywood classic</p>
-            <h1 className="movie-title">{film.title}</h1>
+            <div className="movie-head">
+              {film.poster && <img src={film.poster} alt={`${film.title} poster`} className="movie-poster" />}
+              <div>
+                <p className="eyebrow gold">Nollywood classic</p>
+                <h1 className="movie-title">{film.title}</h1>
+              </div>
+            </div>
             <ul className="meta-chips" aria-label="Details">
               {film.year && <li className="chip-year">{film.year}</li>}
               {runtime(film.minutes) && <li>{runtime(film.minutes)}</li>}

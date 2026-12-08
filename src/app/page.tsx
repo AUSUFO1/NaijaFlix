@@ -20,6 +20,8 @@ export default async function Home() {
           {chips.map((c) => <a key={c} href={`/browse?filter=${encodeURIComponent(c)}`} className="chip">{c}</a>)}
         </nav>
 
+        <Row title="Classics on Naijaflix" movies={films.map((f) => ({ slug: f.slug, title: f.title, year: f.year, hue: 30, poster: f.poster }))} href="/browse" />
+
         <Row title="Trending nostalgia" movies={trending} href="/browse?sort=trending" />
         <AdSlot id="home-1" />
 

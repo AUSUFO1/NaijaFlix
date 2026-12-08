@@ -1,5 +1,5 @@
 // PLACEHOLDER data for the design preview only. Replaced by D1 queries later.
-export type Movie = { slug: string; title: string; year: number; genre: string; hue: number };
+export type Movie = { slug: string; title: string; year?: number; genre?: string; hue: number; poster?: string };
 
 const t = (n: number, year: number, genre: string): Movie => ({
   slug: `sample-title-${n}`,
