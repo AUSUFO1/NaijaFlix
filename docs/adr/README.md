@@ -14,5 +14,6 @@ One short file per decision. Format: Status, Context, Decision, Consequences. Ne
 | [0008](0008-reels-with-attribution.md) | Reels section, embedded and credited | Accepted |
 | [0009](0009-green-leads-accent.md) | Bright green leads, gold for year tags (supersedes accent in 0004) | Accepted |
 | [0010](0010-clean-light-dark-gold-logo.md) | Clean light + dark themes, pure gold bent logo (supersedes 0004, 0009) | Accepted |
+| [0011](0011-logo-wordmark.md) | Clean gold wordmark with cinema-screen curve, gold N app icon | Accepted |
 
 Template: copy any file and change the number and text.

@@ -20,7 +20,6 @@ a { color: inherit; text-decoration: none; }
 
 .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .logo { display: block; line-height: 0; flex: none; }
-.logo-text { fill: var(--gold); font-family: var(--body); font-weight: 800; }
 .search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0 12px; color: var(--muted); }
 .search:focus-within { border-color: var(--gold-solid); }
 .search input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text); font: inherit; font-size: 16px; padding: 10px 0; outline: 0; }
@@ -94,7 +93,7 @@ a { color: inherit; text-decoration: none; }
 .hero-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.4) 42%, rgba(0,0,0,.28) 100%); pointer-events: none; }
 .hero-copy { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px 28px; max-width: 760px; }
 .hero-copy .eyebrow { color: rgba(255,255,255,.75); }
-.hero-copy h1 { font-weight: 800; font-size: clamp(30px, 8.5vw, 54px); line-height: 1.04; letter-spacing: -.02em; margin: 8px 0 8px; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.hero-copy h1 { font-family: var(--font-logo), Impact, sans-serif; font-weight: 400; font-size: clamp(46px, 13vw, 86px); line-height: .98; letter-spacing: .01em; margin: 8px 0 8px; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
 .hero-meta { color: rgba(255,255,255,.8); margin-bottom: 18px; font-size: 14px; }
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .dots { display: flex; gap: 7px; margin-top: 22px; }
@@ -105,18 +104,11 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 768px) { .arrow { display: grid; } .hero-copy { padding: 0 40px 40px; } }
 @media (prefers-reduced-motion: reduce) { .slide img, .slide.is-active img { } }
 
-/* ---- Animated logo: frame draws, play pops in, wordmark slides in, play pulses now and then ---- */
-.logo-frame { fill: none; stroke: var(--gold); stroke-width: 3.2; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.logo-play { fill: var(--gold); transform-box: fill-box; transform-origin: center; }
-.logo-text { transform-box: fill-box; }
-.logo-frame { animation: logo-draw .9s cubic-bezier(.6,0,.2,1) both; }
-.logo-play { animation: logo-pop .5s .7s cubic-bezier(.3,1.6,.5,1) both, logo-pulse 6s 4s ease-in-out infinite; }
-.logo-text { animation: logo-in .7s .9s ease-out both; }
-@keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes logo-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes logo-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-@keyframes logo-pulse { 0%, 88%, 100% { transform: scale(1); } 94% { transform: scale(1.22); } }
-@media (prefers-reduced-motion: reduce) { .logo-frame, .logo-play, .logo-text { animation: none; } }
+/* ---- Logo wordmark ---- */
+.logo-word { display: inline-flex; align-items: center; height: 40px; font-family: var(--font-logo), Impact, "Arial Narrow", sans-serif; font-size: 32px; line-height: 1; letter-spacing: .02em; color: var(--gold); }
+.logo-word span { display: inline-block; transform: scaleY(var(--s)); transform-origin: center; animation: logo-rise .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes logo-rise { from { opacity: 0; transform: translateY(45%) scaleY(var(--s)); } to { opacity: 1; transform: scaleY(var(--s)); } }
+@media (prefers-reduced-motion: reduce) { .logo-word span { animation: none; } }
 
 /* ---- Row header with "More" (pattern borrowed from MovieBox-style apps) ---- */
 .row-head { display: flex; align-items: baseline; justify-content: space-between; padding-right: 16px; }
