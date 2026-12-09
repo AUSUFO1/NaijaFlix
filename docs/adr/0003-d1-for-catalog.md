@@ -3,7 +3,7 @@
 Status: Accepted (2026-12-08)
 
 ## Context
-The brief suggested Supabase or Postgres. We already use D1 with migrations on the free plan in ~/sports-bot. One less account, same platform, no secrets for the database.
+Supabase or Postgres were considered. D1 runs on the same platform as the site, with migrations, on the free plan. One less account, same platform, no secrets for the database.
 
 ## Decision
 - D1 database `naijaflix`, binding `DB`, SQL migrations in `migrations/`.

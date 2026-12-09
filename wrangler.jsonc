@@ -15,8 +15,8 @@
     }
   ],
   // Plain (non-secret) settings go in "vars" so every deploy keeps them.
-  // Catalog database (docs/adr/0003). database_id is a placeholder for local use only:
-  // replace it with the real id after `wrangler d1 create naijaflix` on the Cloudflare account.
+  // Catalog database (docs/adr/0003). Point database_id at your own D1 database
+  // (create one with `wrangler d1 create naijaflix`).
   "d1_databases": [
     {
       "binding": "DB",

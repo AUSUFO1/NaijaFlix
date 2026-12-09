@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-// Admin is internal (ADR 0012). Cloudflare Access sits in front of /admin and only lets the owner's
-// email in. Every admin page AND every admin action also checks Access's signed token here, so a
+// Admin is internal (ADR 0012). Cloudflare Access sits in front of /admin and only lets the site
+// admins in. Every admin page AND every admin action also checks Access's signed token here, so a
 // request that skips Access (or calls an action from another path) is refused.
 // Local `next dev` is allowed without Access.
 

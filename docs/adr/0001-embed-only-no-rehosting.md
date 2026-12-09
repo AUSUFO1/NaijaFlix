@@ -14,4 +14,4 @@ Original idea: download classics from YouTube and serve them from our own bucket
 - Prefer official or producer-linked channels over random re-uploaders.
 
 ## Consequences
-Lower legal risk and no storage cost. We depend on the owners keeping videos up, so a health check hides dead ids (see PLAN). Value comes from the catalog, search and clip identification, not from the files.
+Lower legal risk and no storage cost. We depend on the owners keeping videos up, so a health check hides dead ids (see ADR 0013). Value comes from the catalog, search and clip identification, not from the files.

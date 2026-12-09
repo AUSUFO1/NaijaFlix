@@ -3,7 +3,7 @@
 Status: Accepted (2026-12-08)
 
 ## Context
-Most visitors are on phones and share links on WhatsApp. Each movie needs its own title, preview image and crawlable page. ~/sports-bot is React+Vite (client rendered), which is weaker for previews and search engines. Alfijr already runs Next.js 16 on OpenNext.
+Most visitors are on phones and share links on WhatsApp. Each movie needs its own title, preview image and crawlable page. A client-rendered single-page app is weaker for link previews and search engines.
 
 ## Decision
 - Next.js 16 with the OpenNext Cloudflare adapter, deployed as a Worker (not Pages).
